@@ -11,3 +11,7 @@ N-Body simulator
 <img width="1217" height="807" alt="image" src="https://github.com/user-attachments/assets/2f6a1bf1-25a7-40b4-84e6-9a127961756a" />
 
 
+
+Some Images from my testing : 
+<img width="525" height="164" alt="image" src="https://github.com/user-attachments/assets/9132dfa6-b303-48dc-9f0d-6774012dbc55" />
+
