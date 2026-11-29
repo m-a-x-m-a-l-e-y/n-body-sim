@@ -21,6 +21,7 @@
 #include <thrust/transform.h>
 #include <thrust/for_each.h>
 #include <thrust/execution_policy.h>
+#include <thrust/copy.h>
 
 // Function definitions 
 template<typename T> void print_to_timestep_files(std::vector<std::vector<T>>*,std::vector<std::vector<T>>*,std::vector<std::vector<T>>*,std::vector<std::vector<std::vector<T> > >* NBody_VTK);
@@ -57,7 +58,7 @@ void run(int N, int steps,T dt){
     // All 3 bodies are along the X-Axis, so circular starting velocities are in the y-direction
     Earth.vy = Earth.circular_orbit_velocity(&Sun);
     Moon.vy = Earth.circular_orbit_velocity(&Sun) + Moon.circular_orbit_velocity(&Earth);
-    Sun.vz = Earth.vy / 3;
+    // Sun.vz = Earth.vy / 3;
 
     // Add Leapfrog off by 1/2 'i' offset to velocity. 
     
@@ -66,8 +67,7 @@ void run(int N, int steps,T dt){
         // Setup gravitational bodies----------------------------
             std::vector <Body<T>> grav_bodies;
             thrust::device_vector <Body<T>> grav_bodies_D;
-            // thrust::device_vector <Gravitational<T>> grav_bodies_D;
-            grav_bodies.push_back(Earth);
+            thrust::host_vector <Body<T>> grav_bodies_H(3);  // for now it is just 3
             grav_bodies.push_back(Sun);
             grav_bodies.push_back(Moon);
             // Copy over to device_vector
@@ -77,9 +77,8 @@ void run(int N, int steps,T dt){
         // Setup passive bodies-----------------------------------
             std::vector <Body<T>> passive_bodies;
             thrust::device_vector <Body<T>> passive_bodies_D;
+            thrust::host_vector <Body<T>> passive_bodies_H(N); // while we fill the _D vectors, the _H vectors aren't filled initially so have to give it a length for thrust::copy;
             // Push back N-bodies
-            
-
             // randomization for pos and direction
             std::random_device rd;
             std::mt19937 gen(rd());
@@ -117,6 +116,11 @@ void run(int N, int steps,T dt){
     // Timing +++++++++++++++++++++++++++++++++++++++++++++++++
     auto start = std::chrono::high_resolution_clock::now();
     // Timing +++++++++++++++++++++++++++++++++++++++++++++++++
+    
+    
+    // Storage vectors on host for data 
+    
+    //
 
     while(iterations < steps - 1){  // Temp fix for out of bounding with leapfrog
         //==============================================================================================================================================
@@ -146,15 +150,22 @@ void run(int N, int steps,T dt){
         // ==============================================================================================================================================
         // **Optional save to array which takes a lot of extra time
         // relies on order added to vector
-            if(iterations % 10 == 0){
-                Body<T> Earth_ = grav_bodies_D[0];
-                Body<T> Sun_ = grav_bodies_D[1];
-                Body<T> Moon_ = grav_bodies_D[2];
+
+            if(iterations % 100 == 0){
+                // full copy is faster because each access of element [i] has to find every element anyways with a cudaMemcpy **
+                thrust::copy(grav_bodies_D.begin(), grav_bodies_D.end(), grav_bodies_H.begin());
+                thrust::copy(passive_bodies_D.begin(), passive_bodies_D.end(), passive_bodies_H.begin());
+                // Record E,M,S values
+                Body<T> Earth_ = grav_bodies_H[0]; 
+                Body<T> Sun_ = grav_bodies_H[1];
+                Body<T> Moon_ = grav_bodies_H[2];
                 Sun_VTK.push_back({Sun_.rx,Sun_.ry,Sun_.rz});
                 Earth_VTK.push_back({Earth_.rx,Earth_.ry,Earth_.rz});
                 Moon_VTK.push_back({Moon_.rx,Moon_.ry,Moon_.rz});
+
+                // Record N-body values  ** Note: at the moment N-body ~= passive body; this may change **
                 for(size_t i = 0; i < N; ++i){
-                    Body<T> b = passive_bodies_D[i];
+                    Body<T> b = passive_bodies_H[i];
                     NBody_VTK[i].push_back({b.rx, b.ry, b.rz});
                 }
             }
@@ -240,8 +251,8 @@ int main(int argc, char* argv[]){
 
     // Historical data collection an storage
     std::ofstream run_data("run_data/data.txt", std::ios::app); // Append default so we don't lose data
-    run_data << "| steps : " << steps << " | dt : " << dt << " | N : "  << std::stoi(argv[argc - 1]) << " | total simulation time : " << duration.count() << "ms \n"; 
-    std::cout << "| steps : " << steps << " | dt : " << dt << " | N : "  << std::stoi(argv[argc - 1]) << " | total simulation time : " << duration.count() << "ms ";
+    run_data << "| steps : " << steps << " | dt : " << dt << " | N : "  << N << " | total simulation time : " << duration.count() << "ms | GPU\n"; 
+    std::cout << " | steps : " << steps << " | dt : " << dt << " | N : "  << N << " | total simulation time : " << duration.count() << "ms \n";
     // =====================================
 }
 

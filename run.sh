@@ -16,8 +16,11 @@
 
 echo "Starting run"
 
+rm -rf visualization/steps
+mkdir visualization/steps
 nvcc mainsim.cu -o sim.exe
 ./sim.exe $1 $2 $3
 cd visualization
 python3 visualize.py ./steps
 cd ..
+rm sim.exe
