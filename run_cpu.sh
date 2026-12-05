@@ -22,6 +22,6 @@ mkdir visualization/steps
 nvcc mainsim_cpu.cu -o sim.exe
 ./sim.exe $1 $2 $3
 cd visualization
-python3 visualize.py ./steps
+python3 visualize.py ./steps 
 cd ..
 rm sim.exe

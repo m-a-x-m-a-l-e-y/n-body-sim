@@ -68,6 +68,7 @@ void run(int N, int steps,T dt){
             std::vector <Body<T>> grav_bodies;
             thrust::device_vector <Body<T>> grav_bodies_D;
             thrust::host_vector <Body<T>> grav_bodies_H(3);  // for now it is just 3
+            grav_bodies.push_back(Earth);
             grav_bodies.push_back(Sun);
             grav_bodies.push_back(Moon);
             // Copy over to device_vector

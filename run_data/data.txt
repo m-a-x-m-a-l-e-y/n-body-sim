@@ -79,3 +79,19 @@
 | steps : 100000 | dt : 1000 | N : 1000 | total simulation time : 30181ms 
 | steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 443469ms 
 | steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 48386ms 
+| steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 36592ms | GPU
+| steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 36745ms | GPU
+| steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 37302ms | GPU
+| steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 36683ms | GPU
+| steps : 100000 | dt : 1000 | N : 10000 | total simulation time : 40853ms | GPU
+| steps : 100000 | dt : 1000 | N : 1 | total simulation time : 12830ms | GPU
+| steps : 100000 | dt : 1000 | N : 1 | total simulation time : 15997ms | GPU
+| steps : 100000 | dt : 1000 | N : 1 | total simulation time : 14080ms | GPU
+| steps : 100000 | dt : 1000 | N : 1 | total simulation time : 20053ms | GPU
+| steps : 100000 | dt : 1000 | N : 0 | total simulation time : 9530ms | GPU
+| steps : 10000000 | dt : 1000 | N : 0 | total simulation time : 1591084ms | GPU
+| steps : 1000000 | dt : 100 | N : 0 | total simulation time : 71493ms | GPU
+| steps : 1000000 | dt : 100 | N : 0 | total simulation time : 72525ms | GPU
+| steps : 1000000 | dt : 1000 | N : 0 | total simulation time : 73454ms | GPU
+| steps : 1000000 | dt : 1000 | N : 0 | total simulation time : 1301ms | CPU
+| steps : 1000000 | dt : 1000 | N : 0 | total simulation time : 1263ms | CPU

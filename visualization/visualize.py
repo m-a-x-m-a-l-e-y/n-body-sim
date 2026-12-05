@@ -113,9 +113,10 @@ def _actor(poly, color=None, line_width=None, point_pixels=None, opacity=1.0,
 
 class BodyGroup:
     def __init__(self, P, renderer, color=None, colors=None,
-                 line_width=1.0, pixels=5, opacity=1.0):
+                 line_width=1.0, pixels=5, opacity=1.0, show_trail=True):
         self.P = np.ascontiguousarray(P, dtype=np.float64)
         self.B, self.T = self.P.shape[:2]
+        self.show_trail = show_trail
 
         self.trail = vtk.vtkPolyData()
         self.trail.SetPoints(vtk.vtkPoints())
@@ -134,8 +135,9 @@ class BodyGroup:
             self.head.GetCellData().SetScalars(numpy_to_vtk(rgb, deep=1))
 
         cell_colors = colors is not None
-        renderer.AddActor(_actor(self.trail, color=color, line_width=line_width,
-                                 opacity=opacity, use_cell_colors=cell_colors))
+        if self.show_trail:
+            renderer.AddActor(_actor(self.trail, color=color, line_width=line_width,
+                                     opacity=opacity, use_cell_colors=cell_colors))
         renderer.AddActor(_actor(self.head, color=color, point_pixels=pixels,
                                  use_cell_colors=cell_colors))
 
@@ -144,11 +146,12 @@ class BodyGroup:
         lo = 0 if trail_len <= 0 else max(0, hi - trail_len + 1)
         L = hi - lo + 1
 
-        seg = np.ascontiguousarray(self.P[:, lo:hi + 1].reshape(-1, 3))
-        self.trail.GetPoints().SetData(numpy_to_vtk(seg, deep=1))
-        self.trail.GetLines().SetData(_id_array(np.arange(0, self.B * L + 1, L)),
-                                      _id_array(np.arange(self.B * L)))
-        self.trail.Modified()
+        if self.show_trail:
+            seg = np.ascontiguousarray(self.P[:, lo:hi + 1].reshape(-1, 3))
+            self.trail.GetPoints().SetData(numpy_to_vtk(seg, deep=1))
+            self.trail.GetLines().SetData(_id_array(np.arange(0, self.B * L + 1, L)),
+                                          _id_array(np.arange(self.B * L)))
+            self.trail.Modified()
 
         heads = np.ascontiguousarray(self.P[:, hi])
         self.head.GetPoints().SetData(numpy_to_vtk(heads, deep=1))
@@ -178,6 +181,8 @@ def main():
                     help="time steps advanced per frame (overrides --seconds)")
     ap.add_argument("--trail", type=int, default=0,
                     help="trail length in time steps; 0 = full path so far (default 0)")
+    ap.add_argument("-notrails", "--notrails", action="store_true",
+                    help="don't draw trails; show only each body's current position")
     ap.add_argument("--stride", type=int, default=1, help="use only every Nth step file")
     ap.add_argument("--gif", default=None, help="render offscreen and save a GIF")
     ap.add_argument("--frames", type=int, default=300, help="frames in the GIF (default 300)")
@@ -203,10 +208,12 @@ def main():
     if len(passive):
         groups.append(BodyGroup(passive, renderer, colors=PASSIVE_COLORS,
                                 line_width=PASSIVE_LINE_WIDTH,
-                                pixels=PASSIVE_MARKER_PIXELS, opacity=PASSIVE_OPACITY))
+                                pixels=PASSIVE_MARKER_PIXELS, opacity=PASSIVE_OPACITY,
+                                show_trail=not args.notrails))
     for (name, color, width, pixels), pts in major:
         groups.append(BodyGroup(pts[None], renderer, color=color,
-                                line_width=width, pixels=pixels))
+                                line_width=width, pixels=pixels,
+                                show_trail=not args.notrails))
 
     y = 0.95
     for (name, color, _, _), _ in major:
